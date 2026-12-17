@@ -1200,7 +1200,9 @@ Type objective_function<Type>::operator() ()
     } // if !is.na(obs)
     } // loop over observations
 
-    // Add priors
+    // Assign the entire prior loop to one region so each prior contributes
+    // exactly once and the parameter index advances across all priors.
+  PARALLEL_REGION {
     vector<Type> parvec;
     int np = prior_distrib.size();
     Type parval, logpriorval;
@@ -1265,6 +1267,7 @@ Type objective_function<Type>::operator() ()
       par_ind += prior_npar[i];
       
     } // loop over priors
+  }
     
     
 
