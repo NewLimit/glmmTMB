@@ -4,6 +4,15 @@
 \title{glmmTMB News}
 \encoding{UTF-8}
 
+\section{CHANGES IN VERSION 1.1.14.9001}{
+  \subsection{BUG FIXES}{
+    \itemize{
+      \item Count priors once when fitting with multiple OpenMP threads.
+      Estimates and standard errors from parallel fits with priors can change.
+    }
+  }
+}
+
 \section{CHANGES IN VERSION 1.1.14}{
   \subsection{BUG FIXES}{
     \itemize{

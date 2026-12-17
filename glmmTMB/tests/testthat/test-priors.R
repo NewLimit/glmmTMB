@@ -167,3 +167,23 @@ test_that("dropping priors for rank-def X matrix", {
     glmmTMB(y ~ group * year, data = rankdeficientdata,
             priors = data.frame(prior = c('normal(0, 10)'), class = c('fixef')))
 })
+
+test_that("parallel fits count a fixed-effect prior once", {
+    skip_on_cran()
+    skip_if_not(omp_check())
+    d <- data.frame(x = rep(c(-1, 1), 4))
+    d$y <- 2 * d$x
+    fit <- function(n) {
+        glmmTMB(y ~ x, data = d, family = gaussian,
+                start = list(betadisp = 0), map = list(betadisp = factor(NA)),
+                priors = data.frame(prior = "normal(0, 1)", class = "fixef", coef = "x"),
+                control = glmmTMBControl(parallel = list(n = n, autopar = FALSE)))
+    }
+    serial <- fit(1L)
+    parallel_fit <- fit(2L)
+    # Unit residual variance and one unit normal prior yield 16 / (8 + 1).
+    expect_equal(unname(fixef(parallel_fit)$cond["x"]), 16 / 9, tolerance = 1e-6)
+    expect_equal(parallel_fit$fit$objective, serial$fit$objective, tolerance = 1e-6)
+    expect_equal(as.numeric(diag(vcov(parallel_fit)$cond)),
+                 as.numeric(diag(vcov(serial)$cond)), tolerance = 1e-6)
+})
